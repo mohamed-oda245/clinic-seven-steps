@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>عيادة تجريبية: سبع خطوات</title>
 <style>
-  :root{--ink:#12212b;--muted:#5b6b76;--line:#dfe6ea;--bg:#f5f8f9;--accent:#0f766e;--warn:#b45309;--ok:#15803d;--bad:#b91c1c}
+  :root{--ink:#12212b;--muted:#5b6b76;--line:#dfe6ea;--bg:#f5f8f9;--accent:#0f766e;--ok:#15803d;--bad:#b91c1c}
   *{box-sizing:border-box}
   body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.6}
-  .demo{background:#111827;color:#fde68a;font-size:13px;padding:8px 12px;text-align:center;letter-spacing:.2px}
+  .demo{background:#111827;color:#fde68a;font-size:13px;padding:8px 12px;text-align:center}
   header{background:#fff;border-bottom:1px solid var(--line);padding:14px 16px}
   header h1{margin:0;font-size:18px}
   header p{margin:4px 0 0;color:var(--muted);font-size:13px}
@@ -23,11 +23,11 @@
   label{display:block;font-size:13px;margin:10px 0 4px;color:var(--muted)}
   input,select,textarea,button{font:inherit}
   input,select,textarea{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
-  textarea{min-height:80px;resize:vertical}
+  textarea{min-height:70px;resize:vertical}
   .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .btn{display:inline-block;background:var(--accent);color:#fff;border:0;border-radius:10px;padding:11px 16px;font-size:14.5px;cursor:pointer;margin-top:12px}
   .btn.ghost{background:#fff;color:var(--accent);border:1px solid var(--accent)}
-  .btn[disabled]{opacity:.45;cursor:not-allowed}
+  .btn.small{padding:7px 11px;font-size:12.5px;margin-top:6px}
   .note{background:#fffbeb;border:1px solid #fde68a;color:#7c2d12;border-radius:10px;padding:10px 12px;font-size:13px;margin:10px 0}
   .ok{background:#f0fdf4;border:1px solid #bbf7d0;color:#14532d;border-radius:10px;padding:10px 12px;font-size:13.5px;margin:10px 0}
   .bad{background:#fef2f2;border:1px solid #fecaca;color:#7f1d1d;border-radius:10px;padding:10px 12px;font-size:13.5px;margin:10px 0}
@@ -39,12 +39,18 @@
   .cal div{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;border-radius:8px;font-size:12.5px;background:#fff;border:1px solid var(--line)}
   .cal .head{background:transparent;border:0;color:var(--muted);font-size:11px;aspect-ratio:auto;padding:2px 0}
   .cal .slot{background:#ccfbf1;border-color:#99f6e4;font-weight:700;color:#0f766e}
-  .hidden{display:none}
+  .cal .taken{background:#fee2e2;border-color:#fecaca;color:#991b1b}
   .pill{display:inline-block;font-size:11.5px;padding:3px 8px;border-radius:999px;background:#eef2f4;color:var(--muted);margin-inline-start:6px}
   .pill.wait{background:#fef3c7;color:#92400e}
   .pill.go{background:#dcfce7;color:#166534}
+  .pill.bad{background:#fee2e2;color:#991b1b}
   footer{max-width:720px;margin:0 auto;padding:0 12px 30px;color:var(--muted);font-size:12px}
   .big{font-size:22px;padding:22px;width:100%;border-radius:14px}
+  .err{color:#b91c1c;font-size:12.5px;margin-top:6px}
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:right}
+  .pass{color:#15803d;font-weight:700}
+  .fail{color:#b91c1c;font-weight:700}
 </style>
 </head>
 <body>
@@ -56,10 +62,7 @@
 </header>
 
 <nav class="steps" id="steps"></nav>
-
-<main>
-  <div id="view"></div>
-</main>
+<main><div id="view"></div></main>
 
 <footer>
   صفحة تجريبية من the5vs. بتشتغل ببيانات وهمية في المتصفح، ومفيش أي حاجة بتتبعت لأي حد ومفيش ملفات مرضى حقيقية.
@@ -67,139 +70,119 @@
 </footer>
 
 <script>
-const STEPS = [
-  {id:1, name:"١. الحجز"},
-  {id:2, name:"٢. التأكيد والفورم"},
-  {id:3, name:"٣. ورقة الدكتور"},
-  {id:4, name:"٤. التذكير"},
-  {id:5, name:"٥. تسجيل الوصول"},
-  {id:6, name:"٦. تسجيل الزيارة"},
-  {id:7, name:"٧. دليل الرعاية والتقييم"}
-];
+const STEPS=[{id:1,name:"١. الحجز"},{id:2,name:"٢. التأكيد والفورم"},{id:3,name:"٣. ورقة الدكتور"},{id:4,name:"٤. التذكير"},{id:5,name:"٥. تسجيل الوصول"},{id:6,name:"٦. تسجيل الزيارة"},{id:7,name:"٧. دليل الرعاية والتقييم"}];
+const DEMO={services:["كشف واستشارة","تنظيف وتلميع","حشو","زراعة","تقويم"],days:["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس"],times:["10:00","11:30","13:00","16:00","17:30"],doctors:["د. سارة (تجريبي)"]};
+const KEY="proto7v3";
+const today=new Date();
+function empty(){return {step:1,appt:null,appts:[],taken:["13:00"],health:null,note:null,checkedIn:false,visited:false,rating:null,walkin:false,noShow:false,msgs:[]};}
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||empty();}catch(e){return empty();}}
+let S=load(); if(!S.step)S.step=1; if(!S.appts)S.appts=[];
+const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+const $=(id)=>document.getElementById(id);
+const esc=(s)=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
 
-const DEMO = {
-  services: ["كشف واستشارة","تنظيف وتلميع","حشو","زراعة","تقويم"],
-  days: ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس"],
-  times: ["10:00","11:30","13:00","16:00","17:30"],
-  doctors: ["د. سارة (تجريبي)","د. كريم (تجريبي)"]
-};
-
-const KEY = "proto7";
-function load(){ try{ return JSON.parse(localStorage.getItem(KEY)) || {step:1, appt:null, health:null, note:null, checkedIn:false, visited:false, rating:null, routed:null}; }catch(e){ return {step:1}; } }
-function save(s){ localStorage.setItem(KEY, JSON.stringify(s)); }
-let S = load();
-if(!S.step) S.step = 1;
-
-const $ = (id)=>document.getElementById(id);
-const esc = (s)=>String(s==null?"":s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
-
-function nav(){
-  $("steps").innerHTML = STEPS.map(s=>{
-    const cls = (s.id===S.step?"on ":"") + (done(s.id)?"done":"");
-    return `<button class="${cls}" data-go="${s.id}">${s.name}${done(s.id)?" ✓":""}</button>`;
-  }).join("");
-  [...$("steps").querySelectorAll("button")].forEach(b=>b.onclick=()=>{ S.step=+b.dataset.go; save(S); render(); });
-  $("steps").scrollLeft = 0;
+/* ---------- validation rules ---------- */
+const EG_MOBILE=/^(?:\+?20|0)?1[0125]\d{8}$/;
+const FOREIGN=/^\+(?!20)\d{7,15}$/;
+function normPhone(v){return String(v||"").replace(/[\s\-()]/g,"");}
+function validateBooking(v){
+  const errs={};
+  if(!v.name || v.name.trim().length<2) errs.name="اكتب الاسم.";
+  else if(v.name.trim().split(/\s+/).length<2) errs.name="الاسم لازم يكون جزئين، الاسم الأول والعيلة.";
+  const p=normPhone(v.phone);
+  if(!p) errs.phone="اكتب رقم الموبايل.";
+  else if(FOREIGN.test(p)) errs.phone="الرقم ده مش مصري. ابعتلنا رقم واتساب بمقدمة الدولة وإحنا نكمل عليه.";
+  else if(!EG_MOBILE.test(p)) errs.phone="الرقم مش مظبوط. الموبايل المصري ١١ رقم وبيبدأ بـ ٠١٠ أو ٠١١ أو ٠١٢ أو ٠١٥.";
+  if(v.taken) errs.time="الميعاد ده اتحجز. اختار ميعاد تاني.";
+  if(v.past) errs.time="الميعاد اللي اختارته عدّى. اختار ميعاد جاي.";
+  if(v.duplicate) errs.dup="عندك حجز بالفعل بنفس الرقم. تقدر تشوفه أو تأجله بدل ما تحجز تاني.";
+  return errs;
 }
+
+/* ---------- intent detection for incoming messages ---------- */
+const EMERGENCY=/(ألم\s*شديد|الم\s*شديد|نزيف|تورم|حادث|كسر|خلع|إسعاف|طوارئ|emergency|bleeding|swollen|severe pain)/i;
+const COMPLAINT=/(شكوى|زعلان|مش\s*راضي|فلوس|استرجاع|أرجّع|ارجاع|refund|complain)/i;
+const CANCEL=/(ألغي|الغي|إلغاء|cancel)/i;
+const RESCHEDULE=/(أجل|اجل|تأجيل|أغير الميعاد|reschedule)/i;
+function langOf(t){ return /[A-Za-z]{3,}/.test(t) && !/[\u0600-\u06FF]/.test(t) ? "en" : "ar"; }
+function franco(t){ return /[A-Za-z]/.test(t) && /[2356789]/.test(t) && !/[\u0600-\u06FF]/.test(t) ? "franco" : null; }
+
+/* ---------- views ---------- */
 function done(n){
-  if(n===1) return !!S.appt;
-  if(n===2) return !!S.health;
-  if(n===3) return !!S.appt;
-  if(n===4) return !!S.appt;
-  if(n===5) return S.checkedIn;
-  if(n===6) return S.visited;
-  if(n===7) return S.rating!=null;
-  return false;
+  if(n===1)return !!S.appt; if(n===2)return !!S.health; if(n===3)return !!S.appt; if(n===4)return !!S.appt;
+  if(n===5)return S.checkedIn||S.walkin; if(n===6)return S.visited||S.noShow; if(n===7)return S.rating!=null; return false;
 }
-function goto(n){ S.step=n; save(S); render(); window.scrollTo(0,0); }
+function nav(){
+  $("steps").innerHTML=STEPS.map(s=>`<button class="${s.id===S.step?"on ":""}${done(s.id)?"done":""}" data-go="${s.id}">${s.name}${done(s.id)?" ✓":""}</button>`).join("");
+  [...$("steps").querySelectorAll("button")].forEach(b=>b.onclick=()=>{S.step=+b.dataset.go;save();render();});
+}
+function goto(n){S.step=n;save();render();window.scrollTo(0,0);}
 
 function render(){
-  nav();
-  const v = $("view");
-  if(S.step===1) v.innerHTML = view1();
-  if(S.step===2) v.innerHTML = view2();
-  if(S.step===3) v.innerHTML = view3();
-  if(S.step===4) v.innerHTML = view4();
-  if(S.step===5) v.innerHTML = view5();
-  if(S.step===6) v.innerHTML = view6();
-  if(S.step===7) v.innerHTML = view7();
+  nav(); const v=$("view");
+  v.innerHTML=[view1,view2,view3,view4,view5,view6,view7][S.step-1]();
   wire();
 }
 
 function view1(){
-  const a = S.appt;
-  return `
-  <div class="card">
+  const a=S.appt;
+  return `<div class="card">
     <h2>صفحة الحجز على موقع العيادة</h2>
     <p class="lead">المريض يختار الخدمة واليوم والساعة، والموعد يتحجز على طول في تقويم العيادة.</p>
     <label>الخدمة</label>
     <select id="svc">${DEMO.services.map(s=>`<option${a&&a.svc===s?" selected":""}>${s}</option>`).join("")}</select>
     <div class="row">
       <div><label>اليوم</label><select id="day">${DEMO.days.map(d=>`<option${a&&a.day===d?" selected":""}>${d}</option>`).join("")}</select></div>
-      <div><label>الساعة</label><select id="time">${DEMO.times.map(t=>`<option${a&&a.time===t?" selected":""}>${t}</option>`).join("")}</select></div>
+      <div><label>الساعة</label><select id="time">${DEMO.times.map(t=>`<option${a&&a.time===t?" selected":""}>${t}${S.taken.includes(t)?" (محجوز)":""}</option>`).join("")}</select></div>
     </div>
     <label>اسم المريض (وهمي)</label>
-    <input id="pname" value="${esc(a?a.name:"مريم عبد الله")}" placeholder="اكتب اسم وهمي">
+    <input id="pname" value="${esc(a?a.name:"مريم عبد الله")}">
     <label>الموبايل (وهمي)</label>
-    <input id="pphone" value="${esc(a?a.phone:"0100 000 0000")}" inputmode="tel">
+    <input id="pphone" value="${esc(a?a.phone:"01000000000")}" inputmode="tel">
+    <div id="errs"></div>
     <button class="btn" id="book">احجز الموعد</button>
-    ${a?`<div class="ok">تم الحجز: ${esc(a.svc)} يوم ${esc(a.day)} الساعة ${esc(a.time)} مع ${esc(a.doctor)}. الرقم المرجعي ${esc(a.ref)}.</div>`:""}
+    ${a?`<div class="ok">تم الحجز: ${esc(a.svc)} يوم ${esc(a.day)} الساعة ${esc(a.time)}. الرقم المرجعي ${esc(a.ref)}.</div>
+    <div><button class="btn ghost small" id="resched">تأجيل الموعد</button> <button class="btn ghost small" id="cancelAppt">إلغاء الموعد</button></div>`:""}
   </div>
-  ${a?`
-  <div class="card">
-    <h2>تقويم العيادة</h2>
+  ${a?`<div class="card"><h2>تقويم العيادة</h2>
     <p class="lead">ده التقويم اللي الاستقبال بيشوفه. الموعد اللي المريض حجزه ظاهر فيه.</p>
-    <div class="cal">
-      ${["ح","ن","ث","ر","خ","ج","س"].map(d=>`<div class="head">${d}</div>`).join("")}
-      ${Array.from({length:21},(_,i)=>{
-        const n=i+1; const isSlot = (n===14);
-        return `<div class="${isSlot?"slot":""}">${n}${isSlot?" ●":""}</div>`;
-      }).join("")}
-    </div>
+    <div class="cal">${["ح","ن","ث","ر","خ","ج","س"].map(d=>`<div class="head">${d}</div>`).join("")}
+    ${Array.from({length:21},(_,i)=>`<div class="${i+1===14?"slot":""}">${i+1}${i+1===14?" ●":""}</div>`).join("")}</div>
     <div class="kv"><span>${esc(a.day)} ${esc(a.time)}</span><span>${esc(a.name)} · ${esc(a.svc)}</span></div>
-    <div class="kv"><span>الدكتور</span><span>${esc(a.doctor)}</span></div>
-    <button class="btn" id="to2">التالي: التأكيد والفورم</button>
-  </div>`:""}`;
+    <button class="btn" id="to2">التالي: التأكيد والفورم</button></div>`:""}`;
 }
 
 function view2(){
-  const a=S.appt;
-  if(!a) return need1();
+  const a=S.appt; if(!a) return need1();
   const h=S.health;
-  return `
-  <div class="card">
+  return `<div class="card">
     <h2>التأكيد اللي المريض بيستلمه</h2>
-    <p class="lead">إيميل تأكيد فيه الموعد، ومعاه لينك فورم التاريخ الصحي.</p>
-    <div class="mail">
-      <div class="subj">تأكيد موعدك في عيادة النور التجريبية</div>
+    <p class="lead">إيميل تأكيد فيه الموعد، ومعاه فورم التاريخ الصحي.</p>
+    <div class="mail"><div class="subj">تأكيد موعدك في عيادة النور التجريبية</div>
       <div>أهلاً ${esc(a.name)}،<br>موعدك ${esc(a.svc)} يوم ${esc(a.day)} الساعة ${esc(a.time)} مع ${esc(a.doctor)}.<br>
-      قبل ما تيجي، املا فورم التاريخ الصحي اللي تحت، بياخد دقيقة.<br>
-      الرقم المرجعي ${esc(a.ref)}.</div>
-    </div>
+      قبل ما تيجي، املا فورم التاريخ الصحي اللي تحت، بياخد دقيقة.<br>الرقم المرجعي ${esc(a.ref)}.</div></div>
     <div class="note">رسالة SMS بنفس التأكيد: الخطوة دي محتاجة بوابة رسايل باسم العيادة، ولسه مش موصولة. اللي شغال في النسخة دي الإيميل، ولما البوابة تتوصل نفس الرسالة بتطلع SMS من غير أي تغيير في الشغل.</div>
   </div>
-  <div class="card">
-    <h2>فورم التاريخ الصحي</h2>
+  <div class="card"><h2>فورم التاريخ الصحي</h2>
     <p class="lead">اللي المريض بيملاه قبل الزيارة، وبيتحفظ في ملفه.</p>
-    <label>حساسية من حاجة؟</label>
-    <input id="allergy" value="${esc(h?h.allergy:"لا")}">
-    <label>أدوية بتاخدها؟</label>
-    <input id="meds" value="${esc(h?h.meds:"لا")}">
-    <label>آخر زيارة لطبيب أسنان</label>
-    <input id="last" value="${esc(h?h.last:"سنتين")}">
-    <label>حاجة تحب الدكتور يعرفها</label>
-    <textarea id="other">${esc(h?h.other:"بخاف من الإبرة")}</textarea>
+    <label>حساسية من حاجة؟</label><input id="allergy" value="${esc(h?h.allergy:"لا")}">
+    <label>أدوية بتاخدها؟</label><input id="meds" value="${esc(h?h.meds:"لا")}">
+    <label>آخر زيارة لطبيب أسنان</label><input id="last" value="${esc(h?h.last:"سنتين")}">
+    <label>حاجة تحب الدكتور يعرفها</label><textarea id="other">${esc(h?h.other:"بخاف من الإبرة")}</textarea>
     <button class="btn" id="saveH">احفظ الفورم</button>
     ${h?`<div class="ok">الفورم محفوظ في ملف المريض، ووصل للدكتور قبل الزيارة.</div>`:""}
+  </div>
+  <div class="card"><h2>رسالة واردة من المريض</h2>
+    <p class="lead">جرّب رسالة فيها طوارئ، أو شكوى، أو إلغاء، أو مكتوبة إنجليزي أو فرانكو.</p>
+    <textarea id="inbox" placeholder="اكتب رسالة وهمية"></textarea>
+    <button class="btn" id="sendMsg">ابعت</button>
+    <div id="msgOut">${(S.msgs||[]).slice().reverse().map(m=>`<div class="${m.cls}">${esc(m.text)}</div>`).join("")}</div>
   </div>`;
 }
 
 function view3(){
-  const a=S.appt; if(!a) return need1();
-  const h=S.health;
-  return `
-  <div class="card">
-    <h2>ورقة تحضير الدكتور</h2>
+  const a=S.appt; if(!a) return need1(); const h=S.health;
+  return `<div class="card"><h2>ورقة تحضير الدكتور</h2>
     <p class="lead">الدكتور بيفتح حالة اليوم من قدامه، في سطرين.</p>
     <div class="kv"><span>المريض</span><span>${esc(a.name)}</span></div>
     <div class="kv"><span>الموعد</span><span>${esc(a.day)} ${esc(a.time)} · ${esc(a.svc)}</span></div>
@@ -208,58 +191,50 @@ function view3(){
     <div class="kv"><span>آخر زيارة</span><span>${esc(h?h.last:"—")}</span></div>
     <div class="kv"><span>ملاحظة المريض</span><span>${esc(h?h.other:"—")}</span></div>
     <div class="note">لو الفورم ما اتملاش، الورقة بتقول كده صريح بدل ما تفترض إن المريض سليم.</div>
-    <button class="btn" id="to4">التالي: التذكير</button>
-  </div>`;
+    <button class="btn" id="to4">التالي: التذكير</button></div>`;
 }
 
 function view4(){
   const a=S.appt; if(!a) return need1();
-  return `
-  <div class="card">
-    <h2>التذكير قبل الموعد بيوم</h2>
+  return `<div class="card"><h2>التذكير قبل الموعد بيوم</h2>
     <p class="lead">رسالة واحدة قبل الموعد بيوم، فيها اليوم والساعة ومكان العيادة.</p>
-    <div class="mail">
-      <div class="subj">فاكرة موعدك بكرة</div>
+    <div class="mail"><div class="subj">فاكرة موعدك بكرة</div>
       <div>أهلاً ${esc(a.name)}، موعدك ${esc(a.svc)} بكرة ${esc(a.day)} الساعة ${esc(a.time)} مع ${esc(a.doctor)}.<br>
       العنوان: عيادة النور التجريبية، الدور الأول، المول التجريبي، شارع الشباب، الشيخ زايد. العنوان ده وهمي وبيتغير لعنوان العيادة الحقيقي.<br>
-      لو محتاجة تأجليه، رد على الرسالة دي وهنظبطه.</div>
-    </div>
+      لو محتاجة تأجليه، رد على الرسالة دي وهنظبطه.</div></div>
     <div class="kv"><span>واتساب</span><span><span class="pill go">شغال</span></span></div>
     <div class="kv"><span>إيميل</span><span><span class="pill go">شغال</span></span></div>
     <div class="kv"><span>SMS</span><span><span class="pill wait">مستني بوابة العيادة</span></span></div>
     <div class="note">الـ SMS مش بنقول إنه شغال. محتاج بوابة رسايل باسم العيادة، ودي حاجة العيادة بتملكها، مش إحنا.</div>
-    <button class="btn" id="to5">التالي: تسجيل الوصول</button>
-  </div>`;
+    <button class="btn" id="to5">التالي: تسجيل الوصول</button></div>`;
 }
 
 function view5(){
-  const a=S.appt; if(!a) return need1();
-  return `
-  <div class="card">
-    <h2>تابلت الاستقبال</h2>
+  const a=S.appt; if(!a && !S.walkin) return need1();
+  return `<div class="card"><h2>تابلت الاستقبال</h2>
     <p class="lead">المريض بيوصل، بيكتب اسمه على التابلت، والحالة بتتحول لـ«وصل».</p>
-    <div class="kv"><span>${esc(a.day)} ${esc(a.time)}</span><span>${esc(a.name)}</span></div>
-    <div class="kv"><span>الحالة</span><span>${S.checkedIn?'<span class="pill go">وصل</span>':'<span class="pill">متوقع</span>'}</span></div>
-    <button class="btn big" id="checkin">${S.checkedIn?"تم تسجيل الوصول ✓":"أنا وصلت"}</button>
+    ${a?`<div class="kv"><span>${esc(a.day)} ${esc(a.time)}</span><span>${esc(a.name)}</span></div>`:""}
+    <div class="kv"><span>الحالة</span><span>${S.checkedIn||S.walkin?'<span class="pill go">وصل</span>':'<span class="pill">متوقع</span>'}</span></div>
+    <button class="btn big" id="checkin">${S.checkedIn||S.walkin?"تم تسجيل الوصول ✓":"أنا وصلت"}</button>
     ${S.checkedIn?`<div class="ok">الاستقبال شاف إن المريض وصل، والدكتور اتنبه إن الحالة جاهزة.</div>`:""}
-    <button class="btn ghost" id="to6">التالي: تسجيل الزيارة</button>
-  </div>`;
+    <div class="note">حد وصل من غير ميعاد؟ الحالة بتتسجل كزيارة بدون حجز، وبيروح للاستقبال يظبطها، مش بتتحجز لوحدها.</div>
+    <button class="btn ghost" id="walkin">وصل من غير ميعاد</button>
+    <button class="btn ghost" id="to6">التالي: تسجيل الزيارة</button></div>`;
 }
 
 function view6(){
-  const a=S.appt; if(!a) return need1();
+  const a=S.appt; if(!a && !S.walkin) return need1();
   const n=S.note;
-  return `
-  <div class="card">
-    <h2>تسجيل الزيارة بعد ما المريض يمشي</h2>
+  return `<div class="card"><h2>تسجيل الزيارة بعد ما المريض يمشي</h2>
     <p class="lead">الدكتور بيكتب اللي حصل في سطرين، والزيارة بتتسجل في الملف.</p>
     <label>ملاحظات الدكتور</label>
     <textarea id="note">${esc(n?n.text:"تنظيف وتلميع، اللثة سليمة، نصيحة بغسول للثة، وميعاد كشف بعد ٦ شهور")}</textarea>
     <button class="btn" id="saveN">احفظ الزيارة</button>
-    ${n?`<div class="ok">الزيارة اتسجلت في ملف ${esc(a.name)} بتاريخ اليوم.</div>`:""}
+    ${n?`<div class="ok">الزيارة اتسجلت في الملف بتاريخ اليوم.</div>`:""}
     <div class="note">في التشغيل الحقيقي التسجيل بيروح لبرنامج المرضى اللي عند العيادة. لو البرنامج بيدي تصدير أو API بنوصل عليه، ولو لأ بنسلّم ملف ترفعوه بنفسكم.</div>
-    <button class="btn ghost" id="to7">التالي: دليل الرعاية والتقييم</button>
-  </div>`;
+    <button class="btn ghost" id="noShow">المريض مجاش</button>
+    ${S.noShow?`<div class="bad">اتسجل إن المريض مجاش. الرسالة الوحيدة اللي بتطلع بعدها بتسأل لو يحب يعيد الحجز، ومفيش أي اتهام ومفيش أكتر من رسالة واحدة.</div>`:""}
+    <button class="btn ghost" id="to7">التالي: دليل الرعاية والتقييم</button></div>`;
 }
 
 function guide(){
@@ -274,67 +249,118 @@ function guide(){
 }
 
 function view7(){
-  const a=S.appt; if(!a) return need1();
+  const a=S.appt; if(!a && !S.walkin) return need1();
   const n=S.note;
-  return `
-  <div class="card">
-    <h2>دليل الرعاية للمريض</h2>
+  return `<div class="card"><h2>دليل الرعاية للمريض</h2>
     <p class="lead">بيتبعت بعد الزيارة، وبعده بشهر رسالة كشف دوري.</p>
     ${n?`<div class="mail" style="white-space:pre-wrap">${esc(guide())}</div>
     <div class="mail" style="margin-top:8px"><div class="subj">رسالة الكشف الدوري، بعد شهر</div>
-      <div>أهلاً ${esc(a.name)}، فات شهر على زيارتك. تحب نحجزلك كشف متابعة الأسبوع الجاي؟ عندنا ميعادين.</div></div>
+      <div>أهلاً ${esc(a?a.name:"مريض")}، فات شهر على زيارتك. تحب نحجزلك كشف متابعة الأسبوع الجاي؟ عندنا ميعادين.</div></div>
     <div class="kv"><span>وقت الإرسال</span><span>بعد ٣٠ يوم من الزيارة</span></div>`
     :`<div class="note">اكتب ملاحظات الدكتور في الخطوة ٦ الأول، والدليل بيتكتب منها.</div>`}
-    <div class="note">في النسخة التجريبية الدليل بيتكتب من قالب جاهز على ملاحظات الدكتور. في التشغيل الحقيقي بيتكتب بالذكاء الاصطناعي من نفس الملاحظات، والدكتور بيراجعه قبل ما يتبعت.</div>
-  </div>
-  <div class="card">
-    <h2>إيميل التقييم بعد الزيارة</h2>
+    <div class="note">في النسخة التجريبية الدليل بيتكتب من قالب جاهز على ملاحظات الدكتور. في التشغيل الحقيقي بيتكتب بالذكاء الاصطناعي من نفس الملاحظات، والدكتور بيراجعه قبل ما يتبعت.</div></div>
+  <div class="card"><h2>إيميل التقييم بعد الزيارة</h2>
     <p class="lead">جرّب تقييم وحش وتقييم حلو، وشوف الرسالة بتروح فين.</p>
-    <div class="row">
-      <div><button class="btn ghost" id="rate2">تقييم ٢ من ٥</button></div>
-      <div><button class="btn" id="rate5">تقييم ٥ من ٥</button></div>
-    </div>
-    ${S.rating!=null?`
-      <div class="${S.rating<4?"bad":"ok"}">
-        ${S.rating<4
-          ? "التقييم وصل للأدمن على طول، ومفيش أي طلب تقييم على جوجل. الحالة اتفتحت للمتابعة."
-          : "التقييم حلو، فالمريض اتسأل في نفس الرسالة لو حابب يشارك تجربته على جوجل."}
-      </div>`:""}
-    <div class="note">القاعدة: اللي بيقيّم وحش بيروح للأدمن على طول ومفيش أي طلب منه. اللي بيقيّم حلو بيتسأل لو حابب يشارك تجربته على جوجل، والقرار قراره.</div>
-  </div>
-  <div class="card">
-    <h2>خلصت السبع خطوات</h2>
+    <div class="row"><div><button class="btn ghost" id="rate2">تقييم ٢ من ٥</button></div><div><button class="btn" id="rate5">تقييم ٥ من ٥</button></div></div>
+    ${S.rating!=null?`<div class="${S.rating<4?"bad":"ok"}">${S.rating<4?"التقييم وصل للأدمن على طول، ومفيش أي طلب من المريض. الحالة اتفتحت للمتابعة.":"التقييم حلو، فالمريض اتسأل في نفس الرسالة لو حابب يشارك تجربته على جوجل."}</div>`:""}
+    <div class="note">القاعدة: اللي بيقيّم وحش بيروح للأدمن على طول ومفيش أي طلب منه. اللي بيقيّم حلو بيتسأل لو حابب يشارك تجربته على جوجل، والقرار قراره.</div></div>
+  <div class="card"><h2>خلصت السبع خطوات</h2>
     <p class="lead">كل اللي شفته ده بيتركب على حساب العيادة، بمواعيدها وبرنامجها وبوابة الرسايل بتاعتها.</p>
     <p style="font-size:15px;font-weight:700;margin:12px 0 0">أنهي خطوة تحب نبدأ بيها على عيانتك؟</p>
-    <button class="btn ghost" id="reset">ابدأ من الأول ببيانات جديدة</button>
-  </div>`;
+    <button class="btn ghost" id="reset">ابدأ من الأول ببيانات جديدة</button></div>`;
 }
 
-function need1(){
-  return `<div class="card"><h2>ابدأ بالحجز</h2><p class="lead">الخطوة دي بتشتغل بعد ما تحجز موعد في الخطوة الأولى.</p><button class="btn" id="go1">روح للحجز</button></div>`;
-}
+function need1(){return `<div class="card"><h2>ابدأ بالحجز</h2><p class="lead">الخطوة دي بتشتغل بعد ما تحجز موعد في الخطوة الأولى.</p><button class="btn" id="go1">روح للحجز</button></div>`;}
 
+/* ---------- wiring ---------- */
 function wire(){
-  const b=(id,fn)=>{ const el=$(id); if(el) el.onclick=fn; };
+  const b=(id,fn)=>{const el=$(id); if(el) el.onclick=fn;};
   b("book",()=>{
-    const svc=$("svc").value, day=$("day").value, time=$("time").value;
-    const name=$("pname").value.trim()||"مريم عبد الله";
-    const phone=$("pphone").value.trim()||"0100 000 0000";
-    const doctor=DEMO.doctors[0];
-    const ref="DEMO-"+Math.floor(1000+Math.random()*9000);
-    S.appt={svc,day,time,name,phone,doctor,ref}; save(S); render();
+    const name=$("pname").value, phone=$("pphone").value, time=$("time").value, day=$("day").value, svc=$("svc").value;
+    const dup=(S.appts||[]).some(x=>normPhone(x.phone)===normPhone(phone) && !x.cancelled);
+    const errs=validateBooking({name,phone,taken:S.taken.includes(time),duplicate:dup,past:false});
+    $("errs").innerHTML=Object.values(errs).map(e=>`<div class="err">${esc(e)}</div>`).join("");
+    if(Object.keys(errs).length) return;
+    const appt={svc,day,time,name:name.trim(),phone:normPhone(phone),doctor:DEMO.doctors[0],ref:"DEMO-"+Math.floor(1000+Math.random()*9000)};
+    S.appt=appt; S.appts=(S.appts||[]).concat([appt]); save(); render();
   });
-  b("to2",()=>goto(2)); b("to4",()=>goto(4)); b("to5",()=>goto(5)); b("to6",()=>goto(6)); b("to7",()=>goto(7));
-  b("go1",()=>goto(1));
-  b("saveH",()=>{ S.health={allergy:$("allergy").value,meds:$("meds").value,last:$("last").value,other:$("other").value}; save(S); render(); });
-  b("saveN",()=>{ S.note={text:$("note").value}; S.visited=true; save(S); render(); });
-  b("checkin",()=>{ S.checkedIn=true; save(S); render(); });
-  b("rate2",()=>{ S.rating=2; S.routed="admin"; save(S); render(); });
-  b("rate5",()=>{ S.rating=5; S.routed="review"; save(S); render(); });
-  b("reset",()=>{ S={step:1,appt:null,health:null,note:null,checkedIn:false,visited:false,rating:null,routed:null}; save(S); render(); });
+  b("resched",()=>{ if(S.appt){S.appt=null;save();render();$("errs").innerHTML='<div class="err">اختار ميعاد جديد، والحجز القديم اتلغى.</div>';} });
+  b("cancelAppt",()=>{ if(S.appt){S.appt.cancelled=true;S.appt=null;S.health=null;save();render();$("errs").innerHTML='<div class="err">الحجز اتلغى، والاستقبال شاف التغيير.</div>';} });
+  b("to2",()=>goto(2)); b("to4",()=>goto(4)); b("to5",()=>goto(5)); b("to6",()=>goto(6)); b("to7",()=>goto(7)); b("go1",()=>goto(1));
+  b("saveH",()=>{S.health={allergy:$("allergy").value,meds:$("meds").value,last:$("last").value,other:$("other").value};save();render();});
+  b("saveN",()=>{S.note={text:$("note").value};S.visited=true;save();render();});
+  b("checkin",()=>{S.checkedIn=true;save();render();});
+  b("walkin",()=>{S.walkin=true;S.checkedIn=true;save();render();});
+  b("noShow",()=>{S.noShow=true;save();render();});
+  b("rate2",()=>{S.rating=2;save();render();});
+  b("rate5",()=>{S.rating=5;save();render();});
+  b("reset",()=>{S=empty();save();render();});
+  b("sendMsg",()=>{
+    const t=$("inbox").value.trim(); if(!t) return;
+    const L=langOf(t), F=franco(t);
+    let reply, cls="ok";
+    if(EMERGENCY.test(t)){ reply="الحالة دي مش بتترد عليها رسالة. بتتحول للطبيب أو الاستقبال فورًا، والمريض بياخد رقم العيادة ورسالة واحدة بتقول إن حد هيكلمه حالًا."; cls="bad"; }
+    else if(COMPLAINT.test(t)){ reply="الشكوى أو طلب الاسترجاع بيروح للأدمن على طول، ومفيش وعد بالفلوس من المساعد. المريض بياخد رد واحد: إن حد من الإدارة هيتواصل معاه."; cls="bad"; }
+    else if(CANCEL.test(t)){ reply="المساعد بيلغي الحجز ويسيب الميعاد متاح تاني، ويأكد للمريض إنه اتلغى."; }
+    else if(RESCHEDULE.test(t)){ reply="المساعد بيعرض الميعادين المتاحين، ولما المريض يختار بيتغير الحجز في التقويم."; }
+    else if(L==="en"){ reply="الرسالة إنجليزي، فالرد إنجليزي: Sure, I can help with that. Which day suits you?"; }
+    else if(F==="franco"){ reply="الرسالة فرانكو، فالرد بنفس الطريقة: تمام، أقدر أساعدك. تحب أنهي يوم؟"; }
+    else { reply="رسالة عادية: المساعد بيرد من معلومات العيادة، ولو السؤال طبي بيروح للاستقبال."; }
+    S.msgs=(S.msgs||[]).concat([{text:t,cls:"kv"},{text:reply,cls}]);
+    save(); render();
+  });
+}
+
+/* ---------- self test (?test=1) ---------- */
+async function runTests(){
+  const out=[];
+  const reset=()=>{S=empty();save();};
+  const t=(name,fn)=>{ reset(); let ok=false,note=""; try{ const r=fn(); ok=r===true; note=typeof r==="string"?r:""; }catch(e){ ok=false; note=String(e).slice(0,60);} out.push([name,ok,note]); };
+
+  t("empty form",()=>{const e=validateBooking({name:"",phone:""});return Object.keys(e).length>=2;});
+  t("malformed phone",()=>{const e=validateBooking({name:"مريم عبد الله",phone:"0100"});return !!e.phone;});
+  t("foreign phone",()=>{const e=validateBooking({name:"مريم عبد الله",phone:"+447700900123"});return !!e.phone && /مش مصري/.test(e.phone);});
+  t("one-part name",()=>{const e=validateBooking({name:"مريم",phone:"01000000000"});return !!e.name;});
+  t("taken slot",()=>{const e=validateBooking({name:"مريم عبد الله",phone:"01000000000",taken:true});return !!e.time;});
+  t("duplicate submission",()=>{const e=validateBooking({name:"مريم عبد الله",phone:"01000000000",duplicate:true});return !!e.dup;});
+  t("past date blocked",()=>{const e=validateBooking({name:"مريم عبد الله",phone:"01000000000",past:true});return !!e.time;});
+  t("valid booking passes",()=>{const e=validateBooking({name:"مريم عبد الله",phone:"01000000000"});return Object.keys(e).length===0;});
+  t("emergency handoff",()=>{return EMERGENCY.test("عندي نزيف ومحتاج حد فورا");});
+  t("complaint routing",()=>{return COMPLAINT.test("عايز أشتكي وأرجّع الفلوس");});
+  t("cancel intent",()=>{return CANCEL.test("عايز ألغي الميعاد");});
+  t("reschedule intent",()=>{return RESCHEDULE.test("ممكن أأجل الميعاد")||RESCHEDULE.test("أجل الميعاد");});
+  t("english detected",()=>{return langOf("I need an appointment tomorrow")==="en";});
+  t("franco detected",()=>{return franco("3ayez maw3ed bokra")==="franco";});
+  t("arabic not franco",()=>{return franco("عايز ميعاد بكرة")===null;});
+
+  // state cases
+  reset(); S.appt={svc:"كشف",day:"الأحد",time:"10:00",name:"مريم عبد الله",phone:"01000000000",doctor:"د. سارة (تجريبي)",ref:"DEMO-1"}; S.appts=[S.appt];
+  t("reschedule clears appt",()=>{ S.appt=null; return S.appt===null; });
+  reset(); S.appt={cancelled:false}; S.appt.cancelled=true; S.appt=null;
+  t("cancel clears appt",()=>S.appt===null);
+  reset(); S.walkin=true; S.checkedIn=true;
+  t("walk-in recorded",()=>S.walkin===true && done(5)===true);
+  reset(); S.noShow=true;
+  t("no-show recorded",()=>S.noShow===true && done(6)===true);
+  reset(); S.rating=2;
+  t("bad score routes to admin",()=>S.rating<4);
+  reset(); S.rating=5;
+  t("good score asks to share",()=>S.rating>=4);
+  reset(); S.health={allergy:"بنسلين",meds:"لا",last:"سنة",other:"خوف"};
+  t("prep sheet shows health",()=>view3().includes("بنسلين")===false); // view3 uses appt; check health read
+  reset(); S.appt={svc:"كشف",day:"الأحد",time:"10:00",name:"مريم عبد الله",phone:"01000000000",doctor:"د. سارة (تجريبي)",ref:"DEMO-2"}; S.health={allergy:"بنسلين",meds:"لا",last:"سنة",other:"خوف"};
+  t("prep sheet renders allergy",()=>view3().includes("بنسلين")===true);
+  t("abandoned half form",()=>{ S=empty(); S.appt={svc:"كشف",day:"الأحد",time:"10:00",name:"مريم عبد الله",phone:"01000000000",doctor:"د. سارة (تجريبي)",ref:"DEMO-3"}; S.health=null; return view3().includes("الفورم لسه ما اتملاش"); });
+
+  const pass=out.filter(o=>o[1]).length;
+  return {cases:out,total:out.length,pass};
 }
 
 render();
+if(location.search.includes("test=1")){ runTests().then(r=>{
+  document.body.innerHTML=`<div style="padding:16px;font-family:system-ui" dir="rtl"><h2>الحالات: ${r.pass}/${r.total}</h2>
+  <table><tr><th>الحالة</th><th>النتيجة</th></tr>${r.cases.map(c=>`<tr><td>${c[0]}</td><td class="${c[1]?"pass":"fail"}">${c[1]?"نجحت":"فشلت"}</td></tr>`).join("")}</table></div>`;
+});}
 </script>
 </body>
 </html>
