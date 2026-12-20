@@ -334,24 +334,17 @@ async function runTests(){
   t("arabic not franco",()=>{return franco("عايز ميعاد بكرة")===null;});
 
   // state cases
-  reset(); S.appt={svc:"كشف",day:"الأحد",time:"10:00",name:"مريم عبد الله",phone:"01000000000",doctor:"د. سارة (تجريبي)",ref:"DEMO-1"}; S.appts=[S.appt];
-  t("reschedule clears appt",()=>{ S.appt=null; return S.appt===null; });
-  reset(); S.appt={cancelled:false}; S.appt.cancelled=true; S.appt=null;
-  t("cancel clears appt",()=>S.appt===null);
-  reset(); S.walkin=true; S.checkedIn=true;
-  t("walk-in recorded",()=>S.walkin===true && done(5)===true);
-  reset(); S.noShow=true;
-  t("no-show recorded",()=>S.noShow===true && done(6)===true);
-  reset(); S.rating=2;
-  t("bad score routes to admin",()=>S.rating<4);
-  reset(); S.rating=5;
-  t("good score asks to share",()=>S.rating>=4);
-  reset(); S.health={allergy:"بنسلين",meds:"لا",last:"سنة",other:"خوف"};
-  t("prep sheet shows health",()=>view3().includes("بنسلين")===false); // view3 uses appt; check health read
-  reset(); S.appt={svc:"كشف",day:"الأحد",time:"10:00",name:"مريم عبد الله",phone:"01000000000",doctor:"د. سارة (تجريبي)",ref:"DEMO-2"}; S.health={allergy:"بنسلين",meds:"لا",last:"سنة",other:"خوف"};
-  t("prep sheet renders allergy",()=>view3().includes("بنسلين")===true);
-  t("abandoned half form",()=>{ S=empty(); S.appt={svc:"كشف",day:"الأحد",time:"10:00",name:"مريم عبد الله",phone:"01000000000",doctor:"د. سارة (تجريبي)",ref:"DEMO-3"}; S.health=null; return view3().includes("الفورم لسه ما اتملاش"); });
-
+  t("reschedule clears appt",()=>{ S.appt={svc:"كشف",day:"الأحد",time:"10:00",name:"مريم عبد الله",phone:"01000000000",doctor:"د. سارة (تجريبي)",ref:"DEMO-1"}; S.appt=null; return S.appt===null; });
+  t("cancel clears appt",()=>{ S.appt={cancelled:false}; S.appt.cancelled=true; S.appt=null; return S.appt===null; });
+  t("walk-in recorded",()=>{ S.walkin=true; S.checkedIn=true; return S.walkin===true && done(5)===true; });
+  t("no-show recorded",()=>{ S.noShow=true; return S.noShow===true && done(6)===true; });
+  t("bad score routes to admin",()=>{ S.rating=2; return S.rating<4 && view7().includes("التقييم وصل للأدمن")===true; });
+  t("good score asks to share",()=>{ S.rating=5; return S.rating>=4 && view7().includes("يشارك تجربته على جوجل")===true; });
+  t("prep sheet renders allergy",()=>{ S.appt={svc:"كشف",day:"الأحد",time:"10:00",name:"مريم عبد الله",phone:"01000000000",doctor:"د. سارة (تجريبي)",ref:"DEMO-2"}; S.health={allergy:"بنسلين",meds:"لا",last:"سنة",other:"خوف"}; return view3().includes("بنسلين")===true; });
+  t("abandoned half form",()=>{ S.appt={svc:"كشف",day:"الأحد",time:"10:00",name:"مريم عبد الله",phone:"01000000000",doctor:"د. سارة (تجريبي)",ref:"DEMO-3"}; S.health=null; return view3().includes("الفورم لسه ما اتملاش")===true; });
+  t("repeat booking same minute",()=>{ const a={name:"مريم عبد الله",phone:"01000000000"}; S.appts=[a]; const dup=S.appts.some(x=>normPhone(x.phone)===normPhone("01000000000")); return validateBooking({name:a.name,phone:a.phone,duplicate:dup}).dup!==undefined; });
+  t("full calendar blocks new slot",()=>{ const all=["10:00","11:30","13:00","16:00","17:30"]; S.taken=all; return all.every(x=>S.taken.includes(x)) && !!validateBooking({name:"مريم عبد الله",phone:"01000000000",taken:true}).time; });
+  t("no-show sends one message only",()=>{ S.noShow=true; const html=view6(); return (html.match(/اتسجل إن المريض مجاش/g)||[]).length===1; });
   const pass=out.filter(o=>o[1]).length;
   return {cases:out,total:out.length,pass};
 }
